@@ -110,13 +110,13 @@ class _RasterizeGaussians(torch.autograd.Function):
         if raster_settings.debug:
             cpu_args = cpu_deep_copy_tuple(args) # Copy them before they can be corrupted
             try:
-                num_rendered, color, motion_label, flow2D, depth, alpha, infl, count_infl, radii, geomBuffer, binningBuffer, imgBuffer = _C.rasterize_gaussians(*args) # 추가
+                num_rendered, color, out_motion_label, flow2D, depth, alpha, infl, count_infl, radii, geomBuffer, binningBuffer, imgBuffer = _C.rasterize_gaussians(*args) # 추가
             except Exception as ex:
                 torch.save(cpu_args, "snapshot_fw.dump")
                 print("\nAn error occured in forward. Please forward snapshot_fw.dump for debugging.")
                 raise ex
         else:
-            num_rendered, color, motion_label, flow2D, depth, alpha, infl, count_infl, radii, geomBuffer, binningBuffer, imgBuffer = _C.rasterize_gaussians(*args) # 추가
+            num_rendered, color, out_motion_label, flow2D, depth, alpha, infl, count_infl, radii, geomBuffer, binningBuffer, imgBuffer = _C.rasterize_gaussians(*args) # 추가
 
 
         # Keep relevant tensors for backward
@@ -124,7 +124,7 @@ class _RasterizeGaussians(torch.autograd.Function):
         ctx.num_rendered = num_rendered
         ctx.save_for_backward(colors_precomp, motion_label, means3D, flow3D, scales, rotations, cov3Ds_precomp, radii, sh, geomBuffer, 
                               binningBuffer, imgBuffer, alpha, update_mask, pixel_mask) # 추가
-        return color, motion_label, flow2D, infl, count_infl, depth, alpha, radii # 추가
+        return color, out_motion_label, flow2D, infl, count_infl, depth, alpha, radii # 추가
 
     @staticmethod
     def backward(ctx, grad_out_color, grad_out_motion_label, grad_out_flow2D, grad_infl, grad_count_infl, grad_depth, grad_alpha, grad_radii): #추가
